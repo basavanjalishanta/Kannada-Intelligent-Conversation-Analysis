@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.py[cod]
+uploads/
+Speaker_Split_Audios/
+audio_transcriptions.txt
+

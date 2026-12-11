@@ -12,6 +12,9 @@ filelock
 fsspec
 greenlet
 gunicorn
+Flask
+GPUtil
+huggingface-hub
 idna
 Jinja2
 joblib
@@ -27,6 +30,7 @@ msgpack
 networkx
 numba
 numpy
+onnxruntime
 optuna
 packaging
 pandas
@@ -39,7 +43,9 @@ pyannote.pipeline
 pycparser
 pydub
 Pygments
+psutil
 python-dateutil
+python-dotenv
 pytz
 PyYAML
 requests
@@ -48,10 +54,12 @@ scikit-learn
 scipy
 setuptools
 shellingham
+simple-diarizer
 six
 sortedcontainers
 soundfile
 soxr
+speechbrain
 SpeechRecognition
 SQLAlchemy
 standard-aifc
@@ -60,7 +68,9 @@ sympy
 threadpoolctl
 torch
 torchaudio
+torchcodec
 torchvision
+transformers
 tqdm
 typer
 typing_extensions

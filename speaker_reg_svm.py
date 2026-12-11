@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 import soundfile as sf
 import joblib
 import time
+from segment_utils import list_segment_audio_files
 
 model_dir = "Speaker_Models"
 os.makedirs(model_dir, exist_ok=True)
@@ -98,18 +99,17 @@ def retrain_model(audio_folder, status):
         predictions_file = ("predicted_speakers.txt")
         with open(predictions_file, "w") as f:
 
-            for file in os.listdir(audio_folder):
-                if file.endswith(".wav"):  
-                    file_path = os.path.join(audio_folder, file)
-                    
-                    features = preprocess_audio(file_path)
-                    features = features.reshape(1, -1)
-                    
-                    predicted_label = svm_classifier.predict(features)[0]
-                    predicted_class = label_encoder.inverse_transform([predicted_label])[0]
+            for file in list_segment_audio_files(audio_folder):
+                file_path = os.path.join(audio_folder, file)
 
-                    f.write(f"{predicted_class}\n")
-                    print(f"[INFO] File: {file} → Predicted: {predicted_class}")
+                features = preprocess_audio(file_path)
+                features = features.reshape(1, -1)
+
+                predicted_label = svm_classifier.predict(features)[0]
+                predicted_class = label_encoder.inverse_transform([predicted_label])[0]
+
+                f.write(f"{predicted_class}\n")
+                print(f"[INFO] File: {file} → Predicted: {predicted_class}")
 
         print(f"[INFO] --> Predictions saved in: {predictions_file}")
 

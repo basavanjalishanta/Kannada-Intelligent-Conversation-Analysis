@@ -6,22 +6,22 @@
     <title>Speaker Recognition Results</title>
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --background: #111827;
-            --secondary-bg: #1f2937;
-            --text: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --border: #374151;
-            --success: #10b981;
-            --success-hover: #059669;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f4f7fb;
+            --secondary-bg: #ffffff;
+            --text: #1f2937;
+            --text-secondary: #4b5563;
+            --border: #e5e7eb;
+            --success: #059669;
+            --success-hover: #047857;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            transition: all 0.3s ease;
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
         body {
@@ -39,8 +39,7 @@
             padding: 2rem;
             background: var(--secondary-bg);
             border-radius: 1rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-                        0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 12px 32px rgba(31, 41, 55, 0.08);
             animation: fadeIn 0.5s ease-out;
         }
 
@@ -60,7 +59,7 @@
         }
 
         .file-info {
-            background: rgba(99, 102, 241, 0.1);
+            background: #eef2ff;
             padding: 1rem;
             border-radius: 0.5rem;
             margin-bottom: 2rem;
@@ -93,8 +92,8 @@
         }
 
         th {
-            background-color: var(--primary);
-            color: var(--text);
+            background-color: #eef2ff;
+            color: #312e81;
             font-weight: 600;
             text-transform: uppercase;
             font-size: 0.875rem;
@@ -106,7 +105,7 @@
         }
 
         tr:hover {
-            background-color: rgba(99, 102, 241, 0.1);
+            background-color: #f8fafc;
         }
 
         td {
@@ -137,6 +136,170 @@
 
         .back-button:active {
             transform: translateY(0);
+        }
+
+        .sentiment-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            background: #f8fafc;
+        }
+
+        .sentiment-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .sentiment-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .sentiment-card {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--secondary-bg);
+        }
+
+        .sentiment-card span,
+        .sentiment-card strong {
+            display: block;
+        }
+
+        .sentiment-card strong {
+            margin-top: 0.25rem;
+            color: var(--text);
+            font-size: 1.5rem;
+        }
+
+        .sentiment-card small {
+            color: var(--text-secondary);
+        }
+
+        .sentiment-badge {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .sentiment-positive { color: #047857; background: #d1fae5; }
+        .sentiment-negative { color: #b91c1c; background: #fee2e2; }
+        .sentiment-neutral { color: #92400e; background: #fef3c7; }
+        .sentiment-unavailable { color: #4b5563; background: #e5e7eb; }
+
+        .distribution-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 55px;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0.75rem 0;
+            color: var(--text-secondary);
+        }
+
+        .distribution-track {
+            height: 0.65rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--border);
+        }
+
+        .distribution-fill {
+            display: block;
+            height: 100%;
+        }
+
+        .fill-positive { background: var(--success); }
+        .fill-negative { background: #ef4444; }
+        .fill-neutral { background: #f59e0b; }
+
+        .speaker-breakdown {
+            margin-top: 1.5rem;
+        }
+
+        .speaker-breakdown h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .export-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .export-button {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--primary);
+            border-radius: 0.5rem;
+            background: var(--primary);
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .export-button:hover {
+            background: var(--primary-hover);
+        }
+
+        .sentiment-error {
+            margin: 1rem 0;
+            padding: 0.85rem 1rem;
+            border: 1px solid #b91c1c;
+            border-radius: 0.5rem;
+            color: #991b1b;
+            background: #fef2f2;
+        }
+
+        .report-intro {
+            color: var(--text-secondary);
+            margin: -0.75rem 0 1.5rem;
+        }
+
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .report-card {
+            padding: 1.1rem;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+        }
+
+        .report-card span,
+        .report-card strong,
+        .report-card small {
+            display: block;
+        }
+
+        .report-card strong {
+            margin: 0.3rem 0;
+            font-size: 1.6rem;
+            color: var(--primary);
+        }
+
+        .report-card small {
+            color: var(--text-secondary);
+        }
+
+        .report-section-heading {
+            margin-top: 2rem;
+            margin-bottom: 0.35rem;
+            color: var(--text);
+        }
+
+        .report-section-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
         }
 
         /* Scrollbar styling */
@@ -186,19 +349,56 @@
 </head>
 <body>
     <div class="container">
-        <h2>Speaker Recognition Results</h2>
+        <h2>Conversation Analysis Report</h2>
+        <p class="report-intro">
+            Audio-to-text conversion, speaker identification, and sentiment analysis for this recording.
+        </p>
         
         <div class="file-info">
             <p><strong>Filename:</strong> {{ filename }}</p>
             <p><strong>Number of Speakers Detected:</strong> {{ num_speakers }}</p>
+            <p><strong>Transcription language:</strong> Kannada (kn-IN)</p>
         </div>
 
+        <div class="report-cards" aria-label="Report overview">
+            <div class="report-card">
+                <span>Utterances detected</span>
+                <strong>{{ speaker_data|length }}</strong>
+                <small>Speaker turns in the recording</small>
+            </div>
+            <div class="report-card">
+                <span>Transcribed utterances</span>
+                <strong>{{ transcribed_utterances }}</strong>
+                <small>Audio segments converted to text</small>
+            </div>
+            <div class="report-card">
+                <span>Sentiment analyzed</span>
+                <strong>{{ sentiment_summary.analyzed_utterances }}</strong>
+                <small>of {{ sentiment_summary.total_utterances }} utterances</small>
+            </div>
+            <div class="report-card">
+                <span>Overall sentiment</span>
+                {% if dominant_sentiment %}
+                <strong><span class="sentiment-badge sentiment-{{ dominant_sentiment|lower }}">{{ dominant_sentiment }}</span></strong>
+                <small>{{ sentiment_summary.percentages[dominant_sentiment] }}% of analyzed utterances</small>
+                {% else %}
+                <strong>Unavailable</strong>
+                <small>No utterances were analyzed</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <h3 class="report-section-heading">Audio-to-text conversion</h3>
+        <p class="report-section-description">
+            Each row shows the recognized Kannada text, speaker, and timestamp. Unrecognized or unavailable segments remain labeled.
+        </p>
         <table>
             <thead>
                 <tr>
                     <th>Speaker</th>
                     <th>Timeline</th>
                     <th>Transcription</th>
+                    <th>Sentiment</th>
                 </tr>
             </thead>
             <tbody>
@@ -207,14 +407,158 @@
                     <td>{{ speaker.name }}</td>
                     <td>{{ speaker.timeline }}</td>
                     <td>{{ speaker.transcription }}</td>
+                    <td>
+                        {% if speaker.sentiment %}
+                        <span class="sentiment-badge sentiment-{{ speaker.sentiment|lower }}">{{ speaker.sentiment }}</span>
+                        {% elif speaker.sentiment_status == "unsupported" %}
+                        <span class="sentiment-badge sentiment-unavailable">Unsupported text</span>
+                        {% elif speaker.sentiment_status == "error" %}
+                        <span class="sentiment-badge sentiment-unavailable">Unavailable</span>
+                        {% else %}
+                        <span class="sentiment-badge sentiment-unavailable">No transcript</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
+        <section class="sentiment-section" aria-labelledby="sentiment-heading">
+            <h3 id="sentiment-heading">Sentiment analysis</h3>
+            <p class="report-section-description">
+                Sentiment is estimated from each available transcript; percentages below use analyzed utterances only.
+            </p>
+            {% if sentiment_error %}
+            <p class="sentiment-error" role="alert">
+                Sentiment analysis is unavailable: {{ sentiment_error }}
+                Your transcript and speaker results are still available.
+            </p>
+            {% endif %}
+
+            <p>Analyzed utterances: {{ sentiment_summary.analyzed_utterances }} of {{ sentiment_summary.total_utterances }}</p>
+            <div class="sentiment-cards">
+                {% for label in ["Positive", "Negative", "Neutral"] %}
+                <div class="sentiment-card">
+                    <span>{{ label }} utterances</span>
+                    <strong>{{ sentiment_summary.counts[label] }}</strong>
+                    <small>{{ sentiment_summary.percentages[label] }}%</small>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h4>Overall sentiment distribution</h4>
+            {% for label in ["Positive", "Negative", "Neutral"] %}
+            <div class="distribution-row">
+                <span>{{ label }}</span>
+                <div class="distribution-track" role="img" aria-label="{{ label }} {{ sentiment_summary.percentages[label] }}%">
+                    <span class="distribution-fill fill-{{ label|lower }}" style="width: {{ sentiment_summary.percentages[label] }}%"></span>
+                </div>
+                <strong>{{ sentiment_summary.percentages[label] }}%</strong>
+            </div>
+            {% endfor %}
+
+            <div class="speaker-breakdown">
+                <h4>Sentiment by speaker</h4>
+                {% if sentiment_summary.speakers %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Speaker</th>
+                            <th>Positive</th>
+                            <th>Negative</th>
+                            <th>Neutral</th>
+                            <th>Analyzed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for speaker in sentiment_summary.speakers %}
+                        <tr>
+                            <td>{{ speaker.name }}</td>
+                            <td>{{ speaker.counts["Positive"] }} ({{ speaker.percentages["Positive"] }}%)</td>
+                            <td>{{ speaker.counts["Negative"] }} ({{ speaker.percentages["Negative"] }}%)</td>
+                            <td>{{ speaker.counts["Neutral"] }} ({{ speaker.percentages["Neutral"] }}%)</td>
+                            <td>{{ speaker.analyzed_utterances }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>No transcribed utterances were available for sentiment analysis.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <div class="export-actions" aria-label="Download report">
+            <button type="button" class="export-button" id="download-json">Download report (JSON)</button>
+            <button type="button" class="export-button" id="download-txt">Download report (TXT)</button>
+        </div>
+
         <a href="{{ url_for('home') }}" class="back-button">
             Back To Home Page
         </a>
     </div>
+    <script id="transcript-export-data" type="application/json">{{ export_payload|tojson }}</script>
+    <script>
+        const exportData = JSON.parse(document.getElementById("transcript-export-data").textContent);
+
+        function downloadFile(filename, content, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById("download-json").addEventListener("click", () => {
+            const content = JSON.stringify(exportData, null, 2);
+            downloadFile("transcript_with_sentiment.json", content, "application/json;charset=utf-8");
+        });
+
+        document.getElementById("download-txt").addEventListener("click", () => {
+            const summary = exportData.sentiment_summary;
+            const lines = [
+                "Conversation Analysis Report",
+                `Filename: ${exportData.filename}`,
+                `Number of speakers: ${exportData.num_speakers}`,
+                `Transcription language: ${exportData.transcription_language}`,
+                `Transcribed utterances: ${exportData.transcribed_utterances}`,
+                "",
+                "Sentiment Analysis Summary",
+                `Analyzed utterances: ${summary.analyzed_utterances} of ${summary.total_utterances}`,
+                `Overall sentiment: ${exportData.dominant_sentiment || "Unavailable"}`,
+                ...["Positive", "Negative", "Neutral"].map(
+                    label => `${label}: ${summary.counts[label]} (${summary.percentages[label]}%)`
+                ),
+                "",
+                "Sentiment by Speaker"
+            ];
+
+            for (const speaker of summary.speakers) {
+                lines.push(
+                    `${speaker.name}: Positive ${speaker.counts.Positive} (${speaker.percentages.Positive}%), ` +
+                    `Negative ${speaker.counts.Negative} (${speaker.percentages.Negative}%), ` +
+                    `Neutral ${speaker.counts.Neutral} (${speaker.percentages.Neutral}%)`
+                );
+            }
+
+            lines.push("", "Audio-to-text conversion and utterance analysis");
+            for (const utterance of exportData.utterances) {
+                lines.push(
+                    `${utterance.timeline} | ${utterance.name} | ` +
+                    `Sentiment: ${utterance.sentiment || utterance.sentiment_status || "Not analyzed"}`,
+                    utterance.transcription,
+                    ""
+                );
+            }
+            if (exportData.sentiment_error) {
+                lines.push(`Sentiment analysis note: ${exportData.sentiment_error}`);
+            }
+            downloadFile("transcript_with_sentiment.txt", lines.join("\n"), "text/plain;charset=utf-8");
+        });
+    </script>
 </body>
 </html>

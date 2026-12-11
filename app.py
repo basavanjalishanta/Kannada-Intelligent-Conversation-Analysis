@@ -1,8 +1,19 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ffmpeg_bin_dir = os.getenv('FFMPEG_BIN_DIR')
+if ffmpeg_bin_dir:
+    ffmpeg_executable = os.path.join(ffmpeg_bin_dir, 'ffmpeg.exe')
+    if not os.path.isfile(ffmpeg_executable):
+        raise FileNotFoundError(f"FFmpeg executable not found: {ffmpeg_executable}")
+    os.environ['PATH'] = ffmpeg_bin_dir + os.pathsep + os.environ.get('PATH', '')
+
 import matplotlib
 matplotlib.use('Agg')  # Use non-interactive backend
 import matplotlib.pyplot as plt
 from flask import Flask, render_template, request, redirect, url_for, jsonify
-import os
 import uuid
 import soundfile as sf
 import joblib
@@ -19,6 +30,7 @@ from sklearn.model_selection import train_test_split
 import io
 import base64
 import librosa
+import re
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 
 from audio_to_text import transcribe_audio_folder
@@ -26,11 +38,42 @@ from speaker_diarize import (
     system_check, process_audio
 )
 from speaker_reg_svm import retrain_model
+from sentiment_analysis import (
+    SentimentAnalysisError,
+    analyze_utterances,
+    build_sentiment_summary,
+)
 
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = 'uploads/'
-app.config['DATASET_FOLDER'] = 'Segment_Audio/'
+app.config['UPLOAD_FOLDER'] = os.getenv('UPLOAD_FOLDER', 'uploads/')
+app.config['DATASET_FOLDER'] = os.getenv('DATASET_FOLDER', 'Segment_Audio/')
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+RECORDED_AUDIO_EXTENSIONS = {
+    'audio/webm': '.webm',
+    'audio/ogg': '.ogg',
+    'audio/wav': '.wav',
+    'audio/x-wav': '.wav',
+    'audio/mp4': '.m4a',
+}
+
+
+def decode_recorded_audio(recorded_data):
+    header, separator, encoded_audio = recorded_data.partition(',')
+    if not separator or not header.startswith('data:') or ';base64' not in header:
+        raise ValueError("Invalid recorded audio data")
+
+    mime_type = header[5:].split(';', 1)[0].lower()
+    extension = RECORDED_AUDIO_EXTENSIONS.get(mime_type)
+    if extension is None:
+        raise ValueError("Unsupported recorded audio format")
+
+    try:
+        audio_data = base64.b64decode(encoded_audio, validate=True)
+    except (ValueError, base64.binascii.Error):
+        raise ValueError("Invalid recorded audio data")
+
+    return audio_data, extension
 
 @app.route('/')
 def home():
@@ -44,6 +87,8 @@ def upload():
             num_speakers = int(num_speakers)
         except ValueError:
             return "Invalid number of speakers", 400
+        if not 1 <= num_speakers <= 10:
+            return "Number of speakers must be between 1 and 10", 400
 
         if 'audio' in request.files and request.files['audio'].filename != '':
             file = request.files['audio']
@@ -54,8 +99,12 @@ def upload():
 
         elif 'recordedAudio' in request.form and request.form['recordedAudio']:
             recorded_data = request.form['recordedAudio']
-            audio_data = base64.b64decode(recorded_data.split(',')[1])  # Decode Base64 audio data
-            filename = str(uuid.uuid4()) + ".wav"
+            try:
+                audio_data, extension = decode_recorded_audio(recorded_data)
+            except ValueError as exc:
+                return str(exc), 400
+
+            filename = str(uuid.uuid4()) + extension
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
 
             with open(filepath, "wb") as f:
@@ -119,6 +168,31 @@ def results(filename, num_speakers):
                 "transcription": transcriptions[i] if i < len(transcriptions) else "No transcription available"
             })
 
+        sentiment_error = None
+        try:
+            sentiment_summary = analyze_utterances(speaker_data)
+        except SentimentAnalysisError as exc:
+            app.logger.error("Speaker-wise sentiment analysis failed: %s", exc)
+            sentiment_error = str(exc)
+            for utterance in speaker_data:
+                utterance["sentiment"] = None
+                utterance["sentiment_status"] = "error"
+            sentiment_summary = build_sentiment_summary(speaker_data)
+
+        transcribed_utterances = sum(
+            1
+            for utterance in speaker_data
+            if utterance["transcription"]
+            and utterance["transcription"] != "No transcription available"
+            and "[Unrecognized Audio]" not in utterance["transcription"]
+        )
+        dominant_sentiment = None
+        if sentiment_summary["analyzed_utterances"]:
+            dominant_sentiment = max(
+                sentiment_summary["counts"],
+                key=sentiment_summary["counts"].get,
+            )
+
         if os.path.exists("speaker_timeline.txt"):
             os.remove("speaker_timeline.txt")
         if os.path.exists("predicted_speakers.txt"):
@@ -137,7 +211,21 @@ def results(filename, num_speakers):
         return render_template('results.html', 
                              filename=filename, 
                              num_speakers=num_speakers, 
-                             speaker_data=speaker_data)
+                             speaker_data=speaker_data,
+                             transcribed_utterances=transcribed_utterances,
+                             sentiment_summary=sentiment_summary,
+                             dominant_sentiment=dominant_sentiment,
+                             sentiment_error=sentiment_error,
+                             export_payload={
+                                 "filename": filename,
+                                 "num_speakers": num_speakers,
+                                 "transcription_language": "Kannada (kn-IN)",
+                                 "transcribed_utterances": transcribed_utterances,
+                                 "utterances": speaker_data,
+                                 "sentiment_summary": sentiment_summary,
+                                 "dominant_sentiment": dominant_sentiment,
+                                 "sentiment_error": sentiment_error,
+                             })
                              
     except Exception as e:
         return render_template('error.html', 
@@ -256,36 +344,59 @@ def segment_audio(audio_path, speaker_name, save_path):
 def add_speaker():
     if request.method == 'POST':
         speaker_name = request.form.get('speaker_name')
-        if not speaker_name:
+        if not speaker_name or not speaker_name.strip():
             return "Speaker name is required", 400
+
+        speaker_name = speaker_name.strip()
+        if not re.fullmatch(r"[\w .-]+", speaker_name, flags=re.UNICODE):
+            return "Speaker name contains unsupported characters", 400
+        if speaker_name in ('.', '..'):
+            return "Speaker name is invalid", 400
         
         # Create directory for the new speaker if it doesn't exist
         speaker_dir = os.path.join(app.config['DATASET_FOLDER'], speaker_name)
         os.makedirs(speaker_dir, exist_ok=True)
+        temp_audio_path = None
         
         # Process audio file
         if 'audio' in request.files and request.files['audio'].filename != '':
             file = request.files['audio']
-            filename = f"{speaker_name}.wav"
-            file_path = os.path.join(os.getcwd(), filename)
-            file.save(file_path)
-            print(file_path,"\n\n\n")
-            segment_audio(file_path, speaker_name, "Segment_Audio")
+            extension = os.path.splitext(file.filename)[1].lower() or '.wav'
+            temp_audio_path = os.path.join(
+                app.config['UPLOAD_FOLDER'],
+                f"{uuid.uuid4()}{extension}",
+            )
+            file.save(temp_audio_path)
         
         # Process recorded audio
         elif 'recordedAudio' in request.form and request.form['recordedAudio']:
-            recorded_data = request.form['recordedAudio']
-            audio_data = base64.b64decode(recorded_data.split(',')[1])
-            
-            filename = f"{speaker_name}.wav"
-            file_path = os.path.join(os.getcwd(), filename)
-            with open(file_path, "wb") as f:
-                f.write(audio_data)
-            segment_audio(file_path, speaker_name, "Segment_Audio")
+            try:
+                audio_data, extension = decode_recorded_audio(
+                    request.form['recordedAudio']
+                )
+            except ValueError as exc:
+                return str(exc), 400
+
+            temp_audio_path = os.path.join(
+                app.config['UPLOAD_FOLDER'],
+                f"{uuid.uuid4()}{extension}",
+            )
+            with open(temp_audio_path, "wb") as audio_file:
+                audio_file.write(audio_data)
             
             
         else:
             return "No audio provided", 400
+
+        try:
+            segment_audio(
+                temp_audio_path,
+                speaker_name,
+                app.config['DATASET_FOLDER'],
+            )
+        finally:
+            if temp_audio_path and os.path.exists(temp_audio_path):
+                os.remove(temp_audio_path)
         
         # Retrain the model
         retrain_model("Segment_Audio", status=False)
@@ -304,4 +415,9 @@ def add_speaker():
     return render_template('add_speaker.html', reading_passage=reading_passage)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    debug = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes', 'on')
+    app.run(
+        debug=debug,
+        port=int(os.getenv('PORT', '5000')),
+        use_reloader=False
+    )

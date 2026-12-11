@@ -8,14 +8,14 @@
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
         :root {
-            --primary:rgb(205, 210, 233);
-            --primary-dark: #3a50c9;
-            --secondary: #0f1e4d;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #334155;
             --accent: #ff7e5f;
-            --light: #f5f7ff;
-            --dark: #131b36;
-            --gradient-bg: linear-gradient(135deg, #0f1e4d 0%, #263c7e 100%);
-            --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            --light: #ffffff;
+            --dark: #1f2937;
+            --gradient-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            --card-shadow: 0 15px 30px rgba(31, 41, 55, 0.08);
             --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
@@ -28,7 +28,7 @@
 
         body {
             background: var(--gradient-bg);
-            color: var(--light);
+            color: var(--dark);
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -104,8 +104,8 @@
         }
 
         .nav a {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--light);
+            background: #ffffff;
+            color: var(--primary-dark);
             text-decoration: none;
             padding: 0.8rem 1.5rem;
             border-radius: 30px;
@@ -136,7 +136,7 @@
         .nav a:hover {
             box-shadow: 0 5px 15px rgba(74, 107, 255, 0.4);
             transform: translateY(-3px);
-            color: black;
+            color: #ffffff;
         }
 
         .container {
@@ -158,12 +158,11 @@
         }
 
         .content {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.92);
             border-radius: 20px;
             padding: 2.5rem;
             box-shadow: var(--card-shadow);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid #e5e7eb;
             transition: var(--transition);
             position: relative;
             overflow: hidden;
@@ -220,7 +219,7 @@
         p {
             margin-bottom: 1.2rem;
             line-height: 1.7;
-            color: rgba(245, 247, 255, 0.9);
+            color: #4b5563;
         }
 
         .highlight {
@@ -236,17 +235,17 @@
         }
 
         .feature-card {
-            background: rgba(19, 27, 54, 0.5);
+            background: #f8fafc;
             border-radius: 15px;
             padding: 1.5rem;
             transition: var(--transition);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid #e5e7eb;
         }
 
         .feature-card:hover {
             transform: translateY(-5px);
-            background: rgba(19, 27, 54, 0.7);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            box-shadow: 0 10px 20px rgba(31, 41, 55, 0.1);
         }
 
         .feature-icon {
@@ -260,18 +259,19 @@
         .feature-title {
             font-size: 1.2rem;
             margin-bottom: 0.8rem;
-            color: var(--light);
+            color: var(--dark);
         }
 
         .feature-description {
             font-size: 0.9rem;
-            color: rgba(245, 247, 255, 0.8);
+            color: #6b7280;
         }
 
         .language-support {
             margin-top: 2rem;
             padding: 1rem;
-            background: rgba(255, 255, 255, 0.05);
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -289,7 +289,7 @@
         }
 
         .language-badge {
-            background: rgba(71, 24, 13, 0.2);
+            background: var(--accent);
             color: white;
             padding: 0.3rem 0.8rem;
             border-radius: 20px;
@@ -314,7 +314,7 @@
             text-align: center;
             padding: 2rem 0;
             font-size: 0.9rem;
-            color: rgba(245, 247, 255, 0.6);
+            color: #6b7280;
         }
 
         @media (max-width: 768px) {
@@ -357,58 +357,51 @@
         <div class="content">
             <h2>ABOUT THE PROJECT</h2>
             <p>
-                This Speaker Diarization system was developed as part of an internship at <span class="highlight">Bharat Electronics Limited (BEL)</span> by <span class="highlight">Lokesh B</span>, SJB Institue Of Technology, under the guidance of <span class="highlight">Madhukesh U H</span> Sir.
-                The project focuses on identifying and distinguishing different speakers in audio conversations with high accuracy.
+                Upload or record a Kannada conversation to get a timestamped transcript. The app detects speaker turns,
+                identifies registered speakers where possible, and displays each utterance with its speaker label.
             </p>
             <p>
-                Using <span class="highlight">OpenAI's Whisper model</span> for transcription and <span class="highlight">SVM classifier</span> for speaker recognition, 
-                this system can transcribe audio while tagging different speakers dynamically. It also allows for the addition of new speakers on the go.
-            </p>
-            <p>
-                The application is built with <span class="highlight">Flask</span> and supports both pre-recorded audio files and real-time recordings. The processed
-                text includes <span class="highlight">speaker labels</span>, making it highly useful for meetings, interviews, and forensic applications.
+                It also estimates each utterance's sentiment as Positive, Negative, or Neutral, and shows overall and
+                speaker-wise summaries. Add speaker samples to the recognition dataset, then download results as JSON or TXT.
             </p>
 
-            <!-- Added language support section -->
             <div class="language-support">
                 <div class="language-title">Supported Languages:</div>
                 <div class="language-badges">
-                    <div class="language-badge">English</div>
                     <div class="language-badge">ಕನ್ನಡ (Kannada)</div>
                 </div>
             </div>
 
-            <!-- Added feature grid -->
             <div class="feature-grid">
                 <div class="feature-card">
                     <div class="feature-icon">🎯</div>
                     <div class="feature-title">SVM Classification</div>
                     <div class="feature-description">
-                        Utilizes Support Vector Machines (SVM) for robust speaker classification with high accuracy even in noisy environments.
+                        Matches audio segments against registered speaker profiles using a trained SVM model.
                     </div>
                 </div>
                 
                 <div class="feature-card">
                     <div class="feature-icon">🔊</div>
-                    <div class="feature-title">Real-time Processing</div>
+                    <div class="feature-title">Upload or Record Audio</div>
                     <div class="feature-description">
-                        Record directly in the browser and get speaker-tagged transcripts with minimal processing time.
+                        Submit an audio file or record a conversation directly in your browser for analysis.
                     </div>
                 </div>
                 
                 <div class="feature-card">
                     <div class="feature-icon">🧠</div>
-                    <div class="feature-title">Adaptive Learning</div>
+                    <div class="feature-title">Speaker Registration</div>
                     <div class="feature-description">
-                        System improves over time by learning from new speaker data, enhancing recognition accuracy.
+                        Add a speaker's audio samples to the dataset and retrain the speaker-recognition model.
                     </div>
                 </div>
                 
                 <div class="feature-card">
                     <div class="feature-icon">🔄</div>
-                    <div class="feature-title">Multilingual Support</div>
+                    <div class="feature-title">Sentiment Analysis</div>
                     <div class="feature-description">
-                        Full support for English and Kannada languages with potential to extend to more languages.
+                        View Positive, Negative, or Neutral estimates for transcribed utterances and each speaker.
                     </div>
                 </div>
             </div>

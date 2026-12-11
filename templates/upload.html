@@ -15,8 +15,8 @@
         <div class="upload-section" style="text-align: justify;">
             <h3>Usually the Processing and Prediction takes around 2 - 3 minutes. For better results, please upload a file with a duration of 10 seconds or more.</h3>
             <h3>Try to avoid uploading files with background noise or music.</h3>
-            <h3 style="color:yellow;">Have conversation only between registered speakers.</h3>
-            <h3 style="color:yellow;">Please Wait Patiently for the Results !</h3>
+            <h3 class="notice">Have conversation only between registered speakers.</h3>
+            <h3 class="notice">Please wait patiently for the results.</h3>
 
             <br>
             <form action="/upload" method="post" enctype="multipart/form-data">
@@ -68,7 +68,15 @@
 
         document.getElementById("startRecord").addEventListener("click", async () => {
             let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
+            const mimeType = [
+                "audio/webm;codecs=opus",
+                "audio/webm",
+                "audio/ogg;codecs=opus",
+                "audio/ogg"
+            ].find(type => MediaRecorder.isTypeSupported(type));
+            mediaRecorder = mimeType
+                ? new MediaRecorder(stream, { mimeType })
+                : new MediaRecorder(stream);
 
             let audioContext = new AudioContext();
             let source = audioContext.createMediaStreamSource(stream);
@@ -141,7 +149,9 @@
 
             mediaRecorder.onstop = () => {
                 cancelAnimationFrame(animationFrame);
-                let audioBlob = new Blob(audioChunks, { type: "audio/wav" });
+                let audioBlob = new Blob(audioChunks, {
+                    type: mediaRecorder.mimeType || audioChunks[0]?.type || "application/octet-stream"
+                });
                 let audioUrl = URL.createObjectURL(audioBlob);
                 
                 let audioElement = document.getElementById("audioPlayback");
@@ -155,6 +165,8 @@
                     document.getElementById("recordedAudio").value = reader.result;
                     document.getElementById("uploadRecorded").disabled = false;
                 };
+                audioChunks = [];
+                stream.getTracks().forEach(track => track.stop());
             };
         });
 
@@ -165,8 +177,6 @@
             visualizer.classList.remove("active");
             canvasCtx.shadowBlur = 0; // Reset shadow
             
-            // Reset audioChunks for next recording
-            audioChunks = [];
         });
         
         // Add clicked effect to all buttons

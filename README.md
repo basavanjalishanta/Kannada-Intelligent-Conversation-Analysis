@@ -30,6 +30,7 @@ This application provides an end-to-end solution for Kannada speech processing, 
   - Automatic speaker diarization (determining who spoke when)
   - Kannada speech-to-text transcription with timestamps
   - Speaker identification from a database of known voices
+  - Speaker-wise positive, negative, and neutral sentiment analysis for transcribed utterances
   
 - **Speaker Management**:
   - Register new speakers in real-time
@@ -67,12 +68,7 @@ This application provides an end-to-end solution for Kannada speech processing, 
    pip install -r requirements.txt
    ```
 
-4. Download pre-trained models:
-   ```bash
-   python download_models.py
-   ```
-
-5. Configure environment variables:
+4. Configure environment variables:
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
@@ -185,6 +181,19 @@ SPEAKER_EMBEDDING_MODEL=./models/speaker_embedding_model
 # Database
 MONGODB_URI=mongodb://localhost:27017/speaker_db
 ```
+
+### Speaker-wise Sentiment
+
+Sentiment is classified per diarized utterance using the
+[Vakta IndicBERTv2 sentiment model](https://huggingface.co/Sarath0x8f/vakta-sentiment-indicbert-v2),
+which lists Kannada among its supported languages and outputs positive, negative, and neutral labels.
+The quantized ONNX model is downloaded from Hugging Face on first use (about 279 MB); internet access
+is needed for that initial download. Results can be downloaded as JSON or TXT with the sentiment labels
+and summary included.
+
+Treat sentiment predictions as estimates. The upstream model card notes that its neutral class was
+trained on Hinglish data, so neutral predictions for Kannada may be less reliable than positive/negative
+predictions.
 
 ## Known Limitations
 
